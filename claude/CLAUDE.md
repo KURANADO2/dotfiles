@@ -34,6 +34,10 @@
 
 涉及第三方库时，对不确定的 API 先用 Context7 查最新文档再实现。
 
+## README 编写与改造约定（正文维护在 dotfiles 仓库，按需读取）
+
+新写、大改或评审任何项目的 README 前，先 Read `~/.dotfiles/claude/rules/readme.md` 作为写作基准（刻意不用 @import，避免常驻上下文）。用户要求改造/评审 README（或直接输 /readme）时走 readme skill：先审计并列出改造方向供用户勾选，确认后才动手实施。
+
 ## Java 代码检索工具分工（语言服务器 / 知识图谱 / grep）
 
 ### 首选语言服务器（Eclipse JDT.LS）——精确、类型级、编译期问题
