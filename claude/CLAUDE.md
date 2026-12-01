@@ -38,6 +38,19 @@
 
 新写、大改或评审任何项目的 README 前，先 Read `~/.dotfiles/claude/rules/readme.md` 作为写作基准（刻意不用 @import，避免常驻上下文）。用户要求改造/评审 README（或直接输 /readme）时走 readme skill：先审计并列出改造方向供用户勾选，确认后才动手实施。
 
+## codegraph 缺索引就顺手 init（禁止退回「直接读源码」）
+
+codegraph 的索引是**每个目录一份**（项目根下的 `.codegraph/codegraph.db`），不进 git、不随仓库走，所以新项目、新克隆、新工作树都可能没有。会话里发现「codegraph 没有这个项目的索引」时，正确动作是当场建索引，**不是**宣布工具不可用然后改用 grep/Read 硬啃源码——建索引的成本近乎为零，不建索引的代价是后面每个会话都重复硬啃。
+
+1. 判定：项目根没有 `.codegraph/` 即未初始化，`codegraph status` 会直接回 Not initialized
+2. 执行：在项目根跑 `codegraph init`（默认就带建索引，`-i` 已废弃），不联网、不要 API key；中小仓库亚秒级（circuit_diagram 实测 60 文件、1233 节点、340ms、3.6MB）。**不必征求用户同意，建完在回复里一句话交代即可**
+3. 不用重启会话：MCP 服务端按每次调用解析项目根，init 完成后**已经开着的会话（含别的 pane）立刻能查到新索引**，实测无需重连或重开
+4. 之后自动增量：文件监听同步，索引滞后写入约 1 秒；工具回复开头出现 staleness 横幅时，只对被点名的那几个文件改用 Read，其余照常信索引
+5. 工作树陷阱：根解析规则是「最近的、含 `.codegraph` 的祖先目录胜出」。建在仓库内的工作树（如 `.claude/worktrees/<名字>`）若不单独 init，会向上命中**主仓库**的索引，于是静默答成主工作区的代码而不是工作树里的改动；建在仓库外的工作树则直接报未初始化。要在工作树里用图谱，先在该工作树目录跑一次 `codegraph init`（就近优先，已实测）
+6. 卫生：`.codegraph/` 已加进 `~/.config/git/ignore` 全局忽略，不要提交，也不要再往项目 `.gitignore` 里重复加；想彻底移除用 `codegraph uninit`
+7. 大仓库例外：数万文件的 monorepo 若 init 明显慢，放后台跑，期间先用 grep/Read 顶上，索引好了再切回 codegraph，并告知用户这段过渡
+8. 分工不变：索引建好后仍按下一节「Java 代码检索工具分工」的硬性规则用——引用计数、影响面、删除安全性以语言服务器 findReferences 为准，codegraph 负责语义、链路与批量上下文
+
 ## Java 代码检索工具分工（语言服务器 / 知识图谱 / grep）
 
 ### 首选语言服务器（Eclipse JDT.LS）——精确、类型级、编译期问题
