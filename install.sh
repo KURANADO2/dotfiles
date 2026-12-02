@@ -118,7 +118,7 @@ else
   echo "    alias claude='env -u TMUX claude'"
   echo '    unalias tnew 2>/dev/null; tnew() { "$HOME/.dotfiles/tmux/workspace/new.sh" "${1:-main}"; }'
   echo '    export PATH="$HOME/.dotfiles/claude/bin:$PATH"'
-  echo '    [ -f ~/.dotfiles/zsh/csw.zsh ] && source ~/.dotfiles/zsh/csw.zsh'
+  echo '    [ -n "${ZSH_VERSION:-}" ] && [ -f ~/.dotfiles/zsh/csw.zsh ] && source ~/.dotfiles/zsh/csw.zsh  # csw 供应商切换，仅 zsh（bash 下自动跳过）'
   echo "ℹ️  远程机器的工作区定义请放 ~/.dotfiles/tmux/workspace/local/main.conf"
   echo "    （local/ 不进仓库，各机器写自己的目录；没有它 tnew main 建普通空会话）"
   echo "ℹ️  settings.json 里的 traffic_light hooks 已带存在性守卫，远程没有该仓库时静默跳过。"

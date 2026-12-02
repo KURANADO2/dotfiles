@@ -26,7 +26,7 @@
 |---|---|---|
 | `tmux/` | `.tmux.conf` 主配置（免前缀方案、彩球状态栏）+ `workspace/` 工作区加载器（`tnew` 后端） | 全部 |
 | `kitty/` | 终端配置：`send_text` 快捷键映射（tmux 操作层）、tokyo-night 主题 | macOS |
-| `zsh/` | `.zshrc`：tnew / claude 别名 / 凭证 source 等；`csw.zsh`：模型供应商切换 | macOS |
+| `zsh/` | `.zshrc`：tnew / claude 别名 / 凭证 source 等；`csw.zsh`：模型供应商切换 | `.zshrc` macOS，`csw.zsh` 全部 |
 | `nvim/` | 基于 LazyVim 的 Neovim 配置 | 全部 |
 | `vim/` | `.vimrc` | 全部 |
 | `claude/` | Claude Code：settings.json（消毒版）、CLAUDE.md、hooks、skills、`clw`/`clw-tree` 工具（详见 [claude/README.md](claude/README.md)） | 全部 |

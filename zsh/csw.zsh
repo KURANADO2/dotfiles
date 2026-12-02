@@ -71,6 +71,6 @@ _csw() {
   local dir="${CSW_PROVIDERS_DIR:-$HOME/.claude/providers}"
   local -a names
   names=("$dir"/*.env(N:t:r))
-  compadd -a names
+  (( ${#names} )) && compadd -a names
 }
 (( $+functions[compdef] )) && compdef _csw csw
