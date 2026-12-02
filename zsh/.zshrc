@@ -78,10 +78,11 @@ alias lha='l -ha'
 tnew() { "$HOME/.dotfiles/tmux/workspace/new.sh" "${1:-main}"; }
 alias ta='tmux a -t'
 
-# claude 凭证与模型环境变量（ANTHROPIC_AUTH_TOKEN 等）。
-# ⚠️ 文件本体在仓库外（~/.claude_env，chmod 600），仓库是公开的，token 绝不进库；
-# 文件格式见 dotfiles README「~/.claude_env」一节
-[ -f ~/.claude_env ] && source ~/.claude_env
+# claude 的模型环境变量与凭证（ANTHROPIC_AUTH_TOKEN 等）。
+# ⚠️ 凭证本体在仓库外：~/.claude/providers/<供应商>.env（chmod 600），
+# current 符号链接指向激活项；仓库是公开的，token 绝不进库；
+# 布局与 csw 切换命令见 dotfiles README「模型供应商凭证」一节
+[ -f ~/.claude/providers/current ] && source ~/.claude/providers/current
 
 # claude 在 tmux 里检测到 TMUX 环境变量会降级为 256 色主题（红色徽章发白）；
 # 去掉 TMUX 变量即恢复真彩（TERM 保持 tmux-256color 不变，已实测验证）。
@@ -230,6 +231,10 @@ export VOLTA_HOME='/Users/jing/.volta'
 export NVM_DIR="$HOME/.nvm"
   [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm
   [ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
+
+# csw：claude 模型供应商切换（必须晚于 nvm 的 completion 脚本 source——
+# 它是本 zshrc 里 compinit 的实际执行者，compdef 就位后 TAB 补全才能注册）
+[ -f ~/.dotfiles/zsh/csw.zsh ] && source ~/.dotfiles/zsh/csw.zsh
 
 # claude code editor
 export EDITOR=nvim
