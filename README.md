@@ -17,7 +17,7 @@
 3. **免前缀 tmux**：kitty 用 `send_text` 注入 tmux 前缀字节，物理 Ctrl-Space 留给 macOS 切输入法，两条通路互不干扰
 4. **claude 会话可视化**：状态栏彩球实时显示各 pane 的 claude 状态（🟢 干活中 / 🔴 等确认 / 🟡 空闲），闪烁节奏与桌面实体 ESP32 红绿灯一致
 5. **跨会话任务管理**：待办登记簿（状态栏 🔔N 全局计数）+ handoff skill 交接简报 + `clw` 拉起新 pane 接力，F2 弹出会话谱系树
-6. **凭证不进库**：token 与模型环境变量外置 `~/.claude_env`（chmod 600），仓库内 settings.json 为消毒版
+6. **凭证不进库**：token 与模型环境变量外置 `~/.claude/providers/`（一家一文件 + `current` 符号链接，chmod 600），`csw` 命令切换，仓库内 settings.json 为消毒版
 7. **内网文件共享**：dufs + systemd 用户级服务 + Tailscale，服务器上的页面产物 Mac 浏览器直接看
 
 ## 收录内容
@@ -26,7 +26,7 @@
 |---|---|---|
 | `tmux/` | `.tmux.conf` 主配置（免前缀方案、彩球状态栏）+ `workspace/` 工作区加载器（`tnew` 后端） | 全部 |
 | `kitty/` | 终端配置：`send_text` 快捷键映射（tmux 操作层）、tokyo-night 主题 | macOS |
-| `zsh/` | `.zshrc`：tnew / claude 别名 / 凭证 source 等 | macOS |
+| `zsh/` | `.zshrc`：tnew / claude 别名 / 凭证 source 等；`csw.zsh`：模型供应商切换 | macOS |
 | `nvim/` | 基于 LazyVim 的 Neovim 配置 | 全部 |
 | `vim/` | `.vimrc` | 全部 |
 | `claude/` | Claude Code：settings.json（消毒版）、CLAUDE.md、hooks、skills、`clw`/`clw-tree` 工具（详见 [claude/README.md](claude/README.md)） | 全部 |
@@ -57,20 +57,40 @@ cd ~/Code/GitHub/dotfiles
 
 Linux 远程服务器同样这三条命令（自动走最小集），但还需给 `~/.zshrc` 追加几行、并按需迁移旧 settings.json 的 env 块，完整步骤见 [docs/remote-server.md](docs/remote-server.md)
 
-### 2. 创建 ~/.claude_env（必需，不在仓库内）
+### 2. 模型供应商凭证（~/.claude/providers/，必需，不在仓库内）
 
-Claude Code 的凭证与模型环境变量存放在仓库外——**本仓库是公开的，token 绝不进库**。`install.sh` 链接的是消毒版 `claude/settings.json`（无 env 块），凭证由 zshrc 自动 source `~/.claude_env` 提供：
+Claude Code 的凭证与模型环境变量存放在仓库外——**本仓库是公开的，token 绝不进库**。`install.sh` 链接的是消毒版 `claude/settings.json`（无 env 块），凭证由 zshrc 自动 source `~/.claude/providers/current` 提供，一家供应商一个文件、符号链接表达激活态：
+
+```
+~/.claude/providers/          # chmod 700
+├── aliyun.env                # chmod 600，一家一文件
+├── huges.env
+├── qikeyun.env
+└── current → qikeyun.env     # 相对符号链接指向激活项，csw 只改这条链接
+```
+
+从零创建：
 
 ```bash
-cat > ~/.claude_env << 'EOF'
+mkdir -p ~/.claude/providers && chmod 700 ~/.claude/providers
+cat > ~/.claude/providers/<供应商>.env << 'EOF'
 export ANTHROPIC_AUTH_TOKEN='<你的token>'
 export ANTHROPIC_BASE_URL='<你的端点>'
 export ANTHROPIC_MODEL='<模型名>'
 EOF
-chmod 600 ~/.claude_env
+chmod 600 ~/.claude/providers/<供应商>.env
+ln -sfn <供应商>.env ~/.claude/providers/current
 ```
 
-更新 token 或切换模型直接编辑对应 export 行（模型映射还有 `ANTHROPIC_DEFAULT_OPUS/SONNET/HAIKU/FABLE_MODEL` 等可选变量）；改完后**新开的终端 / 新启动的 claude 会话**生效，运行中的会话沿用旧值、需重启
+切换供应商用 `csw`（zshrc 在 nvm 块后自动 source `zsh/csw.zsh`，补全注册依赖 nvm completion 脚本已执行的 compinit）：
+
+```bash
+csw                # 无参数 → fzf 交互选择（✓ 标当前项，预览不含 token 行；无 fzf 则纯文本列表）
+csw qikeyun        # 直传切换
+csw <TAB>          # 补全供应商名
+```
+
+`csw` 切换后当前 shell 立即生效（自动清掉旧 `ANTHROPIC_*` 残留变量再载入新文件）；**运行中的 claude 会话沿用旧值**（环境变量在进程启动时定格），需重启。更新 token 或模型直接编辑对应供应商的 `.env` 文件（模型映射还有 `ANTHROPIC_DEFAULT_OPUS/SONNET/HAIKU/FABLE_MODEL(_NAME)` 等可选变量）
 
 ### 3. 进入工作区
 

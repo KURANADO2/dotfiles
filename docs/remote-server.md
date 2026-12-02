@@ -21,33 +21,36 @@ cd ~/github/dotfiles && ./install.sh        # Linux 自动走最小集，并建 
 
 ### 2. 迁移旧 settings.json 的 env 块（如有）
 
-远程已有 `~/.claude/settings.json`（带 env 块）的话，先把 env 迁移到 `~/.claude_env` 再跑 install（install 会把旧文件备份为 `.bak-<时间戳>` 再替换）：
+远程已有 `~/.claude/settings.json`（带 env 块）的话，先把 env 迁移到 `~/.claude/providers/<供应商>.env` 并建 `current` 链接，再跑 install（install 会把旧文件备份为 `.bak-<时间戳>` 再替换）：
 
 ```bash
+mkdir -p ~/.claude/providers && chmod 700 ~/.claude/providers
 python3 - << 'EOF'
 import json
 cfg = json.load(open('/home/<user>/.claude/settings.json'))
 env = cfg.get('env', {})
-with open('/home/<user>/.claude_env', 'w') as f:
+with open('/home/<user>/.claude/providers/<供应商>.env', 'w') as f:
     for k, v in env.items(): f.write(f"export {k}='{v}'\n")
 EOF
-chmod 600 ~/.claude_env
+chmod 600 ~/.claude/providers/<供应商>.env
+ln -sfn <供应商>.env ~/.claude/providers/current
 ```
 
-全新机器跳过这步，直接按 README「快速开始」创建 `~/.claude_env` 即可
+全新机器跳过这步，直接按 README「模型供应商凭证」一节创建 `~/.claude/providers/` 即可
 
 ### 3. ~/.zshrc 追加
 
 `install.sh` 结束时也会打印这段：
 
 ```bash
-[ -f ~/.claude_env ] && source ~/.claude_env
+[ -f ~/.claude/providers/current ] && source ~/.claude/providers/current
 alias claude='env -u TMUX claude'
 unalias tnew 2>/dev/null; tnew() { "$HOME/.dotfiles/tmux/workspace/new.sh" "${1:-main}"; }
 export PATH="$HOME/.dotfiles/claude/bin:$PATH"
+[ -f ~/.dotfiles/zsh/csw.zsh ] && source ~/.dotfiles/zsh/csw.zsh
 ```
 
-各行作用：凭证注入；去掉 TMUX 变量让 claude 保持真彩（TERM 不变，实测验证）；`tnew` 工作区函数；`clw` / `clw-tree` 进 PATH
+各行作用：凭证注入（current 指向激活供应商）；去掉 TMUX 变量让 claude 保持真彩（TERM 不变，实测验证）；`tnew` 工作区函数；`clw` / `clw-tree` 进 PATH；`csw` 供应商切换（远程通常没装 fzf，无参数时自动退化为纯文本列表）
 
 ### 4. 远程自己的工作区
 
