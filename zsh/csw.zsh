@@ -32,7 +32,7 @@ csw() {
         printf '%s %s\n' "$marker" "$name"
       done | fzf --height 40% --reverse \
             --header '选择供应商（Enter 切换，Esc 取消）' \
-            --preview "grep -Ev 'AUTH_TOKEN|API_KEY' '$dir'/{2}.env"
+            --preview "grep -Ev 'TOKEN|KEY|SECRET' '$dir'/{2}.env"
     )"
     # Esc 取消 → fzf 退出码 130、stdout 为空：静默退出，链接不动
     [[ -z "$sel" ]] && return 0

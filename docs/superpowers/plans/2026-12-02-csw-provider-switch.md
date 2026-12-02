@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- token 绝不出现于：终端输出、fzf 预览、切换确认信息、仓库文件、git 历史（预览过滤 `AUTH_TOKEN|API_KEY` 行）
+- token 绝不出现于：终端输出、fzf 预览、切换确认信息、仓库文件、git 历史（预览过滤 `TOKEN|KEY|SECRET` 行，覆盖任意命名的秘密变量）
 - 权限：`~/.claude/providers/` 700，`*.env` 600
 - 单一布局：新代码一律不读 `~/.claude_env`（`.bak` 备份除外）
 - `current` 用相对链接（目标为同目录 basename，如 `qikeyun.env`）
@@ -76,7 +76,7 @@ csw() {
         printf '%s %s\n' "$marker" "$name"
       done | fzf --height 40% --reverse \
             --header '选择供应商（Enter 切换，Esc 取消）' \
-            --preview "grep -Ev 'AUTH_TOKEN|API_KEY' '$dir'/{2}.env"
+            --preview "grep -Ev 'TOKEN|KEY|SECRET' '$dir'/{2}.env"
     )"
     # Esc 取消 → fzf 退出码 130、stdout 为空：静默退出，链接不动
     [[ -z "$sel" ]] && return 0
