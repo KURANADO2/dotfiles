@@ -31,7 +31,7 @@
 2. 权限：`~/.claude/providers/` 为 700，`*.env` 为 600
 3. 单一布局，不留 fallback：zshrc 只 `source ~/.claude/providers/current`（保留 `-f` 守卫，文件缺失时静默跳过而非报错）。远程 ubuntu 的迁移纳入本次范围，靠顺序杜绝断档：本机迁移验证 → ssh 迁移远程凭证文件 → 远程 `git pull` dotfiles 拿到新 zshrc
 4. `~/.claude` 目录归 Claude Code 所有、会自己长新目录（`session-env`、`daemon` 等），故用 `providers/` 而非 `env/` 避开未来撞名
-5. 函数与 zshrc 现有风格一致：内联定义（同 `y()`、`tnew()`），放第 82 行 source 段附近
+5. 函数放仓库独立文件 `zsh/csw.zsh`，不内联 zshrc——远程 ubuntu 的 `~/.zshrc` 是手工追加行（install.sh 最小集不链接仓库 zshrc），内联则远程拿不到函数；独立文件两边各一行 source，更新随 git pull 走。source 位置：zshrc 的 nvm 块（约 232 行）之后——nvm 的 completion 脚本是现状里 compinit 的实际执行者，晚于它 source 才有 `compdef` 可注册补全；`csw.zsh` 内以 `$+functions[compdef]` 守卫，补全系统未就绪时 TAB 补全静默降级，fzf 与直传参数不受影响。凭证 source 行仍留在原 81-84 行位置（改新路径）
 
 ## 4. 候选方案与取舍（已与用户讨论）
 
@@ -56,9 +56,12 @@
    - 无参数：fzf 列出 `providers/*.env`（basename 去 `.env`），当前激活项标 `✓`；预览只显示 BASE_URL 域名与 `_MODEL_NAME` 显示名，**过滤一切 TOKEN 行**
    - `csw <名>`：校验文件存在后直切，不存在则报错并列出可选名
    - `csw <TAB>`：compadd 补全
-   - 切换动作：`ln -sfn` 改链接 → unset 旧变量（固定清单 `ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_BASE_URL`、`ANTHROPIC_MODEL`、`ANTHROPIC_DEFAULT_{FABLE,OPUS,SONNET,HAIKU}_MODEL{,_NAME}`、`CLAUDE_CODE_MAX_CONTEXT_TOKENS`，另通配扫描其余 `ANTHROPIC_*`）→ source 新文件 → 打印确认（供应商名 + 显示模型名 + BASE_URL 域名，无 token）
-4. 迁移（本机与远程同批，顺序即约束 3）：拆分 `~/.claude_env` 各块为独立文件（当前激活的 qikeyun 块作为 `current` 初始指向；远程通常只有一家，一个 `.env` + `current` 即可），原文件改名 `~/.claude_env.bak.20261202` 保留，确认新机制可用后由用户自行删除
-5. 联动修改：zshrc 第 82-84 行（改 source `providers/current` + `csw` 函数）、install.sh 第 98-100/116 行（存在性检查改查 `providers/current`，提示文案同步）、README「创建 ~/.claude_env」一节改写为 providers 布局与 csw 用法、docs/remote-server.md 同步改写远程凭证布局
+   - 切换动作：`ln -sfn` 改链接（**相对目标** `qikeyun.env`，目录整体改名/迁移不断链）→ unset 旧变量（通配扫描全部 `ANTHROPIC_*` + 显式 `CLAUDE_CODE_MAX_CONTEXT_TOKENS`，覆盖「新文件没声明的旧变量残留」）→ source 新文件 → 打印确认（供应商名 + 显示模型名 + BASE_URL 域名，无 token）
+   - 目录可覆盖：函数内路径一律走 `${CSW_PROVIDERS_DIR:-$HOME/.claude/providers}`，沙盒测试用临时目录 + 假 token 验证，不碰真实凭证
+   - fzf 不存在（远程常见）时无参数退化为纯文本列表（当前项标 ✓）+ 用法提示，不报错
+   - fzf 中 Esc 取消：静默返回，链接不动
+4. 迁移（本机与远程同批，顺序即约束 3）：拆分 `~/.claude_env` 各块为独立文件（当前激活的 qikeyun 块作为 `current` 初始指向；远程通常只有一家，一个 `.env` + `current` 即可）。**旧文件先 `cp` 备份、原文件暂留原位**——zshrc 改动合入 main 前，新开的 shell 还在走旧路径 source `~/.claude_env`，提前 mv 会造成凭证真空窗口；合并验证通过后再把原文件改名 `~/.claude_env.bak.20261202`，确认新机制稳定后由用户自行删除
+5. 联动修改：zshrc 第 81-84 行（改 source `providers/current`）+ nvm 块后加 `csw.zsh` 的 source 行、新建 `zsh/csw.zsh`、install.sh 第 98-101/114-119 行（存在性检查改查 `providers/current`，远程指引行同步新路径并补 csw.zsh source 行）、README 第 20/60-73 行「创建 ~/.claude_env」一节改写为 providers 布局与 csw 用法、docs/remote-server.md 第 24-44 行同步改写远程凭证布局
 
 ## 6. 留给实施的内容
 
