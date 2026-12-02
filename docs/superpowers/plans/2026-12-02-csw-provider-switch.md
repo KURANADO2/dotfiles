@@ -91,7 +91,9 @@ csw() {
   fi
 
   if [[ ! -f "$dir/$name.env" ]]; then
-    print -u2 "csw: 供应商 '$name' 不存在，可选：${(j:、)names}"
+    # (j) 旗标语法是 (j:sep:) 两冒号闭合，漏尾冒号会 error in flags 并中止非交互 shell；
+    # 分隔符用 ASCII，多字节字符进旗标在 C locale 下行为未验证，不冒险
+    print -u2 "csw: 供应商 '$name' 不存在，可选：${(j:, :)names}"
     return 1
   fi
 
