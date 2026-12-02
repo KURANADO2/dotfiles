@@ -95,9 +95,10 @@ fi
 
 echo
 # ---- 收尾提醒 ----
-if [ ! -f "$HOME/.claude_env" ]; then
-  echo "⚠️  缺少 ~/.claude_env（claude 的 token/端点/模型映射，不进仓库）。"
-  echo "    请创建该文件（chmod 600），格式见 README「~/.claude_env」一节。"
+if [ ! -e "$HOME/.claude/providers/current" ]; then
+  echo "⚠️  缺少 ~/.claude/providers/current（claude 的 token/端点/模型映射，不进仓库）。"
+  echo "    请创建 ~/.claude/providers/<供应商>.env（chmod 600）并 ln -sfn 为 current，"
+  echo "    格式见 README「模型供应商凭证」一节；切换用 csw 命令。"
 fi
 
 if [ "$OS" = "Darwin" ]; then
@@ -113,10 +114,11 @@ else
   echo "ℹ️  远程最小集完成（未链接 Mac 专属的 zshrc/kitty/cursor 等）。"
   echo "ℹ️  请把下面几行加进远程的 ~/.zshrc 或 ~/.bashrc（ssh 登录为裸 shell，与本机一致，手动 tnew 进 tmux）："
   echo '    # claude 环境与 tmux 工具'
-  echo '    [ -f ~/.claude_env ] && source ~/.claude_env'
+  echo '    [ -f ~/.claude/providers/current ] && source ~/.claude/providers/current'
   echo "    alias claude='env -u TMUX claude'"
   echo '    unalias tnew 2>/dev/null; tnew() { "$HOME/.dotfiles/tmux/workspace/new.sh" "${1:-main}"; }'
   echo '    export PATH="$HOME/.dotfiles/claude/bin:$PATH"'
+  echo '    [ -f ~/.dotfiles/zsh/csw.zsh ] && source ~/.dotfiles/zsh/csw.zsh'
   echo "ℹ️  远程机器的工作区定义请放 ~/.dotfiles/tmux/workspace/local/main.conf"
   echo "    （local/ 不进仓库，各机器写自己的目录；没有它 tnew main 建普通空会话）"
   echo "ℹ️  settings.json 里的 traffic_light hooks 已带存在性守卫，远程没有该仓库时静默跳过。"
