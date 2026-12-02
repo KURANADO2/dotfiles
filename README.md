@@ -75,12 +75,14 @@ Claude Code 的凭证与模型环境变量存放在仓库外——**本仓库是
 mkdir -p ~/.claude/providers && chmod 700 ~/.claude/providers
 cat > ~/.claude/providers/<供应商>.env << 'EOF'
 export ANTHROPIC_AUTH_TOKEN='<你的token>'
-export ANTHROPIC_BASE_URL='<你的端点>'
+export ANTHROPIC_BASE_URL='<你的端点，末尾不带 /v1>'
 export ANTHROPIC_MODEL='<模型名>'
 EOF
 chmod 600 ~/.claude/providers/<供应商>.env
 ln -sfn <供应商>.env ~/.claude/providers/current
 ```
+
+> ⚠️ 避坑：`ANTHROPIC_BASE_URL` **末尾不要带 `/v1`**——Claude Code 会在 base URL 后自动追加 `/v1/messages`，带了会拼成 `/v1/v1/messages`，所有请求 404，而报错只会显示「所选模型不存在或你没有权限」，把排查方向误导到模型名上。中转站文档常见的 OpenAI 风格地址（如 `https://xxx/v1`，那是给 `/chat/completions` 拼接用的）要去掉 `/v1` 再填；Anthropic 协议专用端点（如阿里云 `https://dashscope.aliyuncs.com/apps/anthropic`）原样填
 
 切换供应商用 `csw`（zshrc 在 nvm 块后自动 source `zsh/csw.zsh`，补全注册依赖 nvm completion 脚本已执行的 compinit）：
 
