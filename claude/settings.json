@@ -1,279 +1,280 @@
 {
-  "includeCoAuthoredBy": false,
-  "permissions": {
-    "allow": [
-      "mcp__codegraph__codegraph_explore",
-      "mcp__codegraph__codegraph_search",
-      "mcp__codegraph__codegraph_node",
-      "mcp__codegraph__codegraph_callers",
-      "mcp__codegraph__codegraph_callees",
-      "mcp__codegraph__codegraph_impact",
-      "mcp__codegraph__codegraph_files",
-      "mcp__codegraph__codegraph_status",
-      "Bash(tmux *)"
-    ],
-    "defaultMode": "auto"
-  },
-  "skillOverrides": {
-    "quarkclouddrive": "off"
-  },
-  "hooks": {
-    "Elicitation": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
-            "timeout": 5
-          }
+    "includeCoAuthoredBy": false,
+    "permissions": {
+        "allow": [
+            "mcp__codegraph__codegraph_explore",
+            "mcp__codegraph__codegraph_search",
+            "mcp__codegraph__codegraph_node",
+            "mcp__codegraph__codegraph_callers",
+            "mcp__codegraph__codegraph_callees",
+            "mcp__codegraph__codegraph_impact",
+            "mcp__codegraph__codegraph_files",
+            "mcp__codegraph__codegraph_status",
+            "Bash(tmux *)"
+        ],
+        "defaultMode": "auto"
+    },
+    "skillOverrides": {
+        "quarkclouddrive": "off"
+    },
+    "hooks": {
+        "Elicitation": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
+                        "timeout": 5
+                    }
+                ]
+            },
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh waiting",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ],
+        "ElicitationResult": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
+                        "timeout": 5
+                    }
+                ]
+            },
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh working",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ],
+        "Notification": [
+            {
+                "matcher": "permission_prompt|elicitation_dialog",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
+                        "timeout": 5
+                    },
+                    {
+                        "type": "command",
+                        "command": "command -v osascript >/dev/null 2>&1 && osascript -e 'display notification \"Claude Code needs your attention\" with title \"Claude Code\"'; exit 0"
+                    }
+                ]
+            }
+        ],
+        "PermissionRequest": [
+            {
+                "matcher": "*",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
+                        "timeout": 5
+                    }
+                ]
+            },
+            {
+                "matcher": "*",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh waiting",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ],
+        "PostToolUse": [
+            {
+                "matcher": "*",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ],
+        "PostToolUseFailure": [
+            {
+                "matcher": "*",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ],
+        "PreToolUse": [
+            {
+                "matcher": "*",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ],
+        "SessionEnd": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
+                        "timeout": 5
+                    }
+                ]
+            },
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh clear",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ],
+        "SessionStart": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
+                        "timeout": 5
+                    }
+                ]
+            },
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh done",
+                        "timeout": 5
+                    }
+                ]
+            },
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "$HOME/.dotfiles/claude/hooks/followups-reminder.sh",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ],
+        "Stop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
+                        "timeout": 5
+                    }
+                ]
+            },
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh done",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ],
+        "StopFailure": [
+            {
+                "matcher": "*",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
+                        "timeout": 5
+                    }
+                ]
+            },
+            {
+                "matcher": "*",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh waiting",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ],
+        "UserPromptSubmit": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
+                        "timeout": 5
+                    }
+                ]
+            },
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh working",
+                        "timeout": 5
+                    }
+                ]
+            }
         ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh waiting",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "ElicitationResult": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh working",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "matcher": "permission_prompt|elicitation_dialog",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
-            "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "command -v osascript >/dev/null 2>&1 && osascript -e 'display notification \"Claude Code needs your attention\" with title \"Claude Code\"'; exit 0"
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh waiting",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PostToolUseFailure": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh clear",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh done",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.dotfiles/claude/hooks/followups-reminder.sh",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh done",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "StopFailure": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh waiting",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -f \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" ] && python3 \"$HOME/Code/GitHub/traffic_light/scripts/claude_traffic_light.py\" hook; exit 0",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.dotfiles/claude/hooks/tmux-status.sh working",
-            "timeout": 5
-          }
-        ]
-      }
-    ]
-  },
-  "worktree": {
-    "baseRef": "head"
-  },
-  "statusLine": {
-    "type": "command",
-    "command": "bash $HOME/.dotfiles/claude/statusline-command.sh"
-  },
-  "enabledPlugins": {
-    "chrome-devtools-mcp@claude-plugins-official": true,
-    "context7@claude-plugins-official": true,
-    "dbhub@dbhub": true,
-    "jdtls-lsp@claude-plugins-official": true,
-    "playwright@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": true,
-    "frontend-design@anthropic-plugin-directory": true,
-    "typescript-lsp@claude-plugins-official": true,
-    "rust-analyzer-lsp@claude-plugins-official": true,
-    "pyright-lsp@claude-plugins-official": true
-  },
-  "extraKnownMarketplaces": {
-    "dbhub": {
-      "source": {
-        "source": "github",
-        "repo": "bytebase/dbhub"
-      }
-    }
-  },
-  "skipDangerousModePermissionPrompt": true,
-  "skipWorkflowUsageWarning": true,
-  "theme": "auto",
-  "editorMode": "normal",
-  "preferredNotifChannel": "terminal_bell"
+    },
+    "worktree": {
+        "baseRef": "head"
+    },
+    "statusLine": {
+        "type": "command",
+        "command": "bash $HOME/.dotfiles/claude/statusline-command.sh"
+    },
+    "enabledPlugins": {
+        "chrome-devtools-mcp@claude-plugins-official": true,
+        "context7@claude-plugins-official": true,
+        "dbhub@dbhub": true,
+        "jdtls-lsp@claude-plugins-official": true,
+        "playwright@claude-plugins-official": true,
+        "superpowers@claude-plugins-official": true,
+        "frontend-design@anthropic-plugin-directory": true,
+        "typescript-lsp@claude-plugins-official": true,
+        "rust-analyzer-lsp@claude-plugins-official": true,
+        "pyright-lsp@claude-plugins-official": true
+    },
+    "extraKnownMarketplaces": {
+        "dbhub": {
+            "source": {
+                "source": "github",
+                "repo": "bytebase/dbhub"
+            }
+        }
+    },
+    "skipDangerousModePermissionPrompt": true,
+    "skipWorkflowUsageWarning": true,
+    "theme": "auto",
+    "editorMode": "normal",
+    "preferredNotifChannel": "terminal_bell",
+    "cleanupPeriodDays": 36500
 }
