@@ -40,6 +40,11 @@ clw <任务名> --brief-file /tmp/handoff-<任务名>-<日期>.md
 
 默认在当前窗口右侧分出新 pane（长期任务/需要大画面时加 `-w` 开独立窗口）。任务名用短横线小写风格、动词开头，如 `fix-followups-count`。注意：clw 默认带 `--dangerously-skip-permissions`（无人值守接力），简报的文件边界必须写清。
 
+**工作树内调用时 clw 自动回主仓根拉起新会话**（`-c/--continue` 除外）：生在别人建的树里的会话会被 harness 工作树隔离守卫禁掉一切主仓 git，收尾无法自己合并。因此：
+
+- 简报的【要做什么】第一条应写「开工先 EnterWorktree（baseRef=head）」，让新会话自建工作树（这样收尾才能 ExitWorktree 回主仓自行合并）
+- 新会话收尾按用户级 CLAUDE.md「开发完成一律自动合入 main」执行：主仓 `git pull origin main` → merge → 复跑门禁 → ExitWorktree，不 push
+
 ## 5. 回报
 
 向用户汇报三件事：新 pane 的任务名、简报文件路径、登记簿条目的状态变化（`[open]` → `[handed-off(任务名)]`）。

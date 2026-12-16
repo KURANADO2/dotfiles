@@ -6,6 +6,8 @@
 # 默认行为：在「发起调用的那个 pane」右侧分出一个新 pane——父子会话同屏，
 # 谱系可见（新 pane 标题带任务名和 ↳ 代数标记；F2 弹出全局谱系树视图）
 # -w 开关恢复旧行为：开独立新窗口（适合长期任务/需要大画面的场景）
+# 工作树内调用时自动回主仓根拉起（-c/--continue 除外）：新会话自己 EnterWorktree，
+# 收尾才能 ExitWorktree 回主仓自行合并（详见下方 dir 解析段注释）
 #
 # 用法：
 #   clw [-w]                          # 交互启动（无初始提示词）
@@ -66,6 +68,29 @@ if [ "${1:-}" = "--brief-file" ]; then
 fi
 
 dir="$(pwd)"
+
+# ---- 工作树接力：回主仓根拉起（2026-12-14 用户拍板，方案 1 为默认） ----
+# 「生在别人建的工作树里」的会话会被 harness 标记为工作树隔离：一切指向树外的
+# git 命令被拦（git -C / cd / 用户 ! 前缀皆然），且 ExitWorktree 对继承的树 no-op，
+# 收尾无法自己合入 main（build-orchard-two-screens 实测踩中）。回主仓根拉起后，
+# 新会话自己 EnterWorktree（baseRef=head）干活，收尾 ExitWorktree 回主仓自行合并。
+# 例外：-c/--continue 续会话模式保持当前目录（其语义就是「续该目录最近的会话」）。
+continue_mode=0
+for a in "$@"; do
+  case "$a" in -c|--continue) continue_mode=1 ;; esac
+done
+if [ "$continue_mode" -eq 0 ] && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  gd=$(cd "$(git rev-parse --git-dir)" && pwd -P)
+  gc=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)
+  if [ "$gd" != "$gc" ]; then
+    # worktree list 首条恒为主工作树（对 submodule 的 worktree 也成立）
+    main_root=$(git worktree list --porcelain | sed -n 's/^worktree //p' | head -1)
+    if [ -n "$main_root" ] && [ -d "$main_root" ]; then
+      echo "clw：当前在工作树内，回主仓根拉起新会话：$main_root（新会话请自行 EnterWorktree）" >&2
+      dir="$main_root"
+    fi
+  fi
+fi
 
 if [ $# -gt 0 ]; then
   # 用 %q 安全转义每个参数，避免提示词里的引号/空格/特殊字符破坏嵌套命令
