@@ -38,7 +38,7 @@ description: Use when 需要另起单、任务交接、handoff、开新会话修
 clw <任务名> --brief-file /tmp/handoff-<任务名>-<日期>.md
 ```
 
-默认在当前窗口右侧分出新 pane（长期任务/需要大画面时加 `-w` 开独立窗口）。任务名用短横线小写风格、动词开头，如 `fix-followups-count`。注意：clw 默认带 `--dangerously-skip-permissions`（无人值守接力），简报的文件边界必须写清。
+一律在当前窗口右侧分出新 pane；**仅当用户在本次对话中明确要求开新窗口时才加 `-w` 开独立窗口**，禁止以「长期任务/需要大画面」为由自行加 `-w`（2026-12-18 用户拍板：默认一律 pane）。任务名用短横线小写风格、动词开头，如 `fix-followups-count`。注意：clw 默认带 `--dangerously-skip-permissions`（无人值守接力），简报的文件边界必须写清。
 
 **工作树内调用时 clw 自动回主仓根拉起新会话**（`-c/--continue` 除外）：生在别人建的树里的会话会被 harness 工作树隔离守卫禁掉一切主仓 git，收尾无法自己合并。因此：
 

@@ -10,7 +10,7 @@
 | `skills/handoff/SKILL.md` | 任务接力规程：四段式交接简报 → 登记簿标 `[handed-off(任务名)]` → `clw --brief-file` 拉起新 pane → 简报附销单职责 | `~/.claude/skills` 软链到本目录（install.sh） |
 | `skills/readme/SKILL.md` | README 改造流程：读 rules 基准 → 审计并对照代码事实 → 改造方向分组交用户勾选（硬门槛）→ 确认后实施、验证、合 main 不 push | 同上（`~/.claude/skills` 软链） |
 | `rules/readme.md` | README 写作基准（9 节：读者主线、检索关键词标题、快速开始闭环、单一事实来源、诚实数字、安全合规、版式、开发节、交付前验证清单）；按需 Read，不 @import，避免常驻上下文 | `~/.claude/CLAUDE.md`「README 编写与改造约定」指针节与 readme skill 第 0 步经 `~/.dotfiles` 路径引用 |
-| `bin/clw` | 在**当前窗口右侧分出新 pane**（`-w` 改开独立窗口）启动真彩色 claude，默认带 `--dangerously-skip-permissions`；`--brief-file <路径>` 从文件读简报（handoff skill 标准用法）；写入谱系元数据 `@clw_parent_pane`/`@clw_depth`，pane 标题设为任务名 | 已加入 PATH（见 `zsh/.zshrc`） |
+| `bin/clw` | 在**当前窗口右侧分出新 pane**（`-w` 改开独立窗口，仅限用户明确要求时）启动真彩色 claude，默认带 `--dangerously-skip-permissions`；`--brief-file <路径>` 从文件读简报（handoff skill 标准用法）；写入谱系元数据 `@clw_parent_pane`/`@clw_depth`，pane 标题设为任务名 | 已加入 PATH（见 `zsh/.zshrc`） |
 | `bin/clw-tree` | 谱系树视图：按「会话→窗口→pane 谱系」渲染全部 claude 会话（彩球+↳代数标记），输入编号跳转；tmux F2 / kitty f2 弹窗运行，也可命令行 `clw-tree --dump` | 已加入 PATH；tmux `bind F2` + kitty `map f2`（已配置） |
 | `CLAUDE.tmux.md` | 给所有 claude 会话的 tmux 编排约定（显式 -t、接力走 handoff skill、禁 send-keys 注入等）与**待办登记簿硬规则**（「建议另起单」必须登记 `[open]` 条目、修复方销单） | 需在 `~/.claude/CLAUDE.md` 里 import（已配置） |
 
