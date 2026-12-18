@@ -9,7 +9,7 @@
 # 工作树内调用时自动回主仓根拉起（-c/--continue 除外）：新会话自己 EnterWorktree，
 # 收尾才能 ExitWorktree 回主仓自行合并（详见下方 dir 解析段注释）
 #
-# 用法：
+# 用法（-w / --brief-file 位置任意，2026-12-18 起）：
 #   clw [-w]                          # 交互启动（无初始提示词）
 #   clw [-w] 任务名                    # 指定 pane 标题（-w 时为窗口名）
 #   clw [-w] 任务名 "初始提示词..."      # 带首条消息直接开工
@@ -31,11 +31,28 @@
 # =============================================================================
 set -e
 
+# ---- 参数解析：clw 自有旗标（-w / --brief-file）任意位置可识别 ----
+# 2026-12-18 修复：旧版 -w 只认 $1、--brief-file 只认任务名后第一参，语序不对
+# （如 clw 任务名 -w --brief-file 路径）时两者会穿透给 claude 当它自己的参数：
+# -w 恰是 claude 的 --worktree 不报错，--brief-file 是未知选项 → claude 立即
+# 退出 1，pane 死（多次踩中）。现统一先提取 clw 自有旗标，剩余参数保持原序
+# （任务名 + 初始提示词 + 透传的其他 claude 参数）。
 window_mode=0
-if [ "${1:-}" = "-w" ]; then
-  window_mode=1
-  shift
-fi
+brief_file=""
+rest=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -w) window_mode=1; shift ;;
+    --brief-file)
+      if [ -z "${2:-}" ] || [ ! -f "${2:-}" ]; then
+        echo "clw：--brief-file 需要一个存在的文件路径" >&2
+        exit 1
+      fi
+      brief_file="$2"; shift 2 ;;
+    *) rest+=("$1"); shift ;;
+  esac
+done
+set -- ${rest[@]+"${rest[@]}"}
 
 name="${1:-claude}"
 [ $# -gt 0 ] && shift
@@ -48,13 +65,7 @@ name="${1:-claude}"
 # 任务时踩中）；而且超长正文经 %q 转义塞进命令行后还会出现在 ps 输出里。
 # 走"让新会话读文件"两条问题都没有，代价只是新会话多花一次 Read。
 BRIEF_INLINE_LIMIT=8192
-if [ "${1:-}" = "--brief-file" ]; then
-  if [ -z "${2:-}" ] || [ ! -f "${2:-}" ]; then
-    echo "clw：--brief-file 需要一个存在的文件路径" >&2
-    exit 1
-  fi
-  brief_file="$2"
-  shift 2
+if [ -n "$brief_file" ]; then
   # 解析成绝对路径：新 pane 的工作目录是 $dir，相对路径到了那边会失效
   brief_abs="$(cd "$(dirname "$brief_file")" && pwd)/$(basename "$brief_file")"
   brief_size=$(wc -c < "$brief_abs" | tr -d ' ')
