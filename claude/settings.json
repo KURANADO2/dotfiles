@@ -150,6 +150,16 @@
                         "timeout": 5
                     }
                 ]
+            },
+            {
+                "matcher": "logout|prompt_input_exit|other",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "$HOME/.dotfiles/claude/hooks/chrome-devtools-cleanup.sh",
+                        "timeout": 10
+                    }
+                ]
             }
         ],
         "SessionStart": [
